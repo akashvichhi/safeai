@@ -17,13 +17,16 @@ export async function loadDashboard(service: string | null, signal: AbortSignal)
   }
   const { data }: IDashboardResponse = await response.json()
   return {
-    referenceDate: data.reference_date,
-    services:      data.services,
-    summary:       {
+    referenceDate:   data.reference_date,
+    selectedService: data.selected_service,
+    services:        data.services,
+    summary:         {
       requests:                 data.summary.requests,
       errorRatePercent:         data.summary.error_rate_percent,
       baselineErrorRatePercent: data.summary.baseline_error_rate_percent,
       errorRateChangePp:        data.summary.error_rate_change_pp,
+      baselineObserved:         data.summary.baseline_observed,
+      baselineExpected:         data.summary.baseline_expected,
     },
     trend:           data.trend.map(dailyUsage),
     latestByService: data.latest_by_service.map(({ service, usage }: IServiceUsageDto): IServiceUsage => ({

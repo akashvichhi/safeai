@@ -28,13 +28,16 @@ function responseFor(filtered: boolean): IDashboardResponse {
   }
   return {
     data: {
-      reference_date: today.date,
-      services:       ['auth-api', 'search'],
-      summary:        {
+      reference_date:   today.date,
+      selected_service: filtered ? 'search' : null,
+      services:         ['auth-api', 'search'],
+      summary:          {
         requests:                    today.requests,
         error_rate_percent:          today.error_rate_percent,
         baseline_error_rate_percent: '2.3146',
         error_rate_change_pp:        '1.2706',
+        baseline_observed:           2,
+        baseline_expected:           7,
       },
       trend:             [today],
       latest_by_service: [{ service: 'search', usage: today }],
@@ -43,9 +46,15 @@ function responseFor(filtered: boolean): IDashboardResponse {
 }
 
 test('loads all services and refreshes the metrics when the service changes', async (): Promise<void> => {
-  const fetchDashboard: Mock<(input: string) => Promise<Response>> = vi.fn(async (input: string): Promise<Response> =>
-    Response.json(responseFor(input.endsWith('?service=search'))),
-  )
+  let finishSearch: () => void = (): never => { throw new Error('Search request was not initialized') }
+  const searchPending: Promise<void> = new Promise<void>((resolve: () => void): void => {
+    finishSearch = resolve
+  })
+  const fetchDashboard: Mock<(input: string) => Promise<Response>> = vi.fn(async (input: string): Promise<Response> => {
+    const filtered: boolean = input.endsWith('?service=search')
+    if (filtered) await searchPending
+    return Response.json(responseFor(filtered))
+  })
   vi.stubGlobal('fetch', fetchDashboard)
   const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
@@ -58,8 +67,11 @@ test('loads all services and refreshes the metrics when the service changes', as
   )
 
   expect(await screen.findByRole('heading', { name: '1,693,167' })).toBeVisible()
+  expect(screen.getByText(/2 of 7 observations/)).toBeVisible()
   fireEvent.click(screen.getByRole('combobox', { name: 'Service' }))
   fireEvent.click(await screen.findByRole('option', { name: 'search' }))
+  expect(screen.getByRole('status')).toHaveTextContent('Showing All services while search loads')
+  finishSearch()
   expect(await screen.findByRole('heading', { name: '276,439' })).toBeVisible()
   expect(screen.getByRole('heading', { name: '3.59%' })).toBeVisible()
   expect(fetchDashboard).toHaveBeenLastCalledWith('/api/v1/service-usage?service=search', expect.anything())

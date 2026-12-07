@@ -5,6 +5,8 @@ export interface IUsageSummary {
   errorRatePercent:         string | null
   baselineErrorRatePercent: string | null
   errorRateChangePp:        string | null
+  baselineObserved:         number
+  baselineExpected:         number
 }
 
 export interface IServiceUsage {
@@ -14,6 +16,7 @@ export interface IServiceUsage {
 
 export interface IDashboard {
   referenceDate:   string
+  selectedService: string | null
   services:        string[]
   summary:         IUsageSummary
   trend:           IDailyUsage[]

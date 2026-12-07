@@ -79,6 +79,18 @@ def test_health_and_http_error_contract(client: TestClient) -> None:
     assert wrong_method.json() == {"error": "Method not allowed."}
 
 
+def test_service_query_trims_whitespace_and_rejects_blank_values(
+    client: TestClient,
+) -> None:
+    padded = client.get("/api/v1/service-usage", params={"service": f" {SERVICE} "})
+    assert padded.status_code == 200
+    assert padded.json()["data"]["selected_service"] == SERVICE
+
+    blank = client.get("/api/v1/service-usage", params={"service": " "})
+    assert blank.status_code == 422
+    assert blank.json() == {"error": "Invalid request."}
+
+
 def test_serves_frontend_and_keeps_unknown_api_routes_as_json(
     snapshot_path: Path, tmp_path: Path
 ) -> None:
@@ -99,3 +111,9 @@ def test_serves_frontend_and_keeps_unknown_api_routes_as_json(
         assert missing_asset.status_code == 404
         assert missing_asset.text == "Not found."
         assert combined.get("/api/v1/unknown").json() == {"error": "Not found."}
+        assert combined.get("/somewhere").text == "<html>Dashboard</html>"
+        assert combined.head("/somewhere").content == b""
+        unknown = combined.post("/api/v1/unknown")
+        assert unknown.status_code == 404
+        assert unknown.json() == {"error": "Not found."}
+        assert combined.post("/api/v1/service-usage").status_code == 405

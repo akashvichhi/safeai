@@ -1,12 +1,15 @@
 import json
 from decimal import Decimal
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 
 from app.schemas.resources.service_usage_resource import ServiceUsageResource
 
-SERVICE_USAGE_ROWS = TypeAdapter(list[ServiceUsageResource])
+SERVICE_USAGE_ROWS: TypeAdapter[list[ServiceUsageResource]] = TypeAdapter(
+    Annotated[list[ServiceUsageResource], Field(min_length=1)]
+)
 
 
 def load_service_usage(path: Path) -> list[ServiceUsageResource]:

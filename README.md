@@ -31,4 +31,4 @@ Open the [API documentation](http://127.0.0.1:8000/docs) for the response schema
 - `GET /api/v1/service-usage` returns the latest-day summary, 30-day trend, service options, latest metrics by service, cleaned observations, and conflicts. Pass `?service=search` to filter the response.
 - `GET /api/health` confirms that the snapshot loaded and the API is ready.
 
-Rates are decimal strings in percent units, and the change is a decimal string in percentage points. Unavailable values are `null`. The daily and baseline counts show how many observations contributed relative to the service-region pairs observed in the snapshot.
+Rates are decimal strings in percent units, and the change is a decimal string in percentage points. Unavailable values are `null`. The daily and baseline counts show how many observations contributed relative to the service-region pairs observed in the snapshot. The dashboard labels a partial baseline with its observed and expected counts.
