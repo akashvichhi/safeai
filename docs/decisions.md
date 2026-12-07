@@ -21,3 +21,17 @@
 **Consequences.** Conflicts cannot inflate requests or errors. Views covering a conflict may show partial data and should identify the gap. The source file stays available for reconciliation.
 
 **Runtime dependency.** Pydantic validates snapshot rows and defines typed resource shapes.
+
+## 3. Show latest-day traffic, error rate, and change
+
+**Context.** The operations lead needs a quick read on traffic and reliability, with numbers that also make sense when filtered to one service.
+
+**Options.** Average individual error rates or divide total errors by total requests. Compare against the previous day or the previous seven calendar days.
+
+**Decision.** Use the snapshot's latest date across all services as the reference date for every filter. Show total requests that day, errors divided by requests that day, and the difference between that rate and the pooled rate over the seven preceding calendar days. Express the difference in percentage points. Compute it before rounding and display rates and changes to two decimal places.
+
+Include only usable observations. Identify partial coverage when an expected observation is absent or conflicted. Show a missing daily request count as unavailable if there are no usable observations that day. A zero request denominator makes the corresponding error rate and any change that depends on it unavailable. Keep missing days as gaps in the trend.
+
+**Consequences.** The baseline weights each request equally, so a low-volume service or day cannot skew the aggregate through an unweighted average. The service filter changes the observations contributing to each number while keeping the dates comparable.
+
+On October 30, the cleaned snapshot yields 1,693,167 requests, a 0.76% error rate, and a +0.22 percentage-point change across all services. For `search`, the values are 276,439 requests, 3.59%, and +1.27 percentage points.
