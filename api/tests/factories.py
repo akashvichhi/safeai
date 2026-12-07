@@ -17,15 +17,17 @@ def usage_row(
     service: str = SERVICE,
     region: str = REGION,
     requests: int = REQUESTS,
+    errors: int = ERRORS,
+    day: date = OBSERVATION_DATE,
     p95_ms: int | None = P95_LATENCY,
     cost_usd: Decimal = COST,
 ) -> ServiceUsageResource:
     return ServiceUsageResource(
-        date=OBSERVATION_DATE,
+        date=day,
         service=service,
         region=region,
         requests=requests,
-        errors=ERRORS,
+        errors=errors,
         p95_ms=p95_ms,
         cost_usd=cost_usd,
     )

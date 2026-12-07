@@ -14,4 +14,4 @@ typecheck:
 # The coverage threshold lives here, not in pytest's default options,
 # so running a single test file doesn't fail on coverage.
 test:
-	uv run pytest --cov --cov-report=term-missing --cov-fail-under=90
+	uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=90

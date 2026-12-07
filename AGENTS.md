@@ -11,6 +11,6 @@ For this project, implement the code first, then write the relevant tests. Run t
 - `api/` holds the Python and FastAPI backend.
 - `web/` holds the React and TypeScript frontend.
 - `docs/` holds requirements, decisions, and project standards.
-- Dates represent calendar dates from the dataset and display in ISO 8601. They have no time-of-day or time-zone conversion.
+- Dates represent calendar dates from the dataset. The API uses ISO 8601 and the dashboard displays dates in English with UTC formatting to preserve the calendar day.
 - Costs are in USD.
 - The dashboard and its read-only service-usage and health endpoints are public.

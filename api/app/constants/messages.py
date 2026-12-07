@@ -1,0 +1,6 @@
+UNKNOWN_SERVICE = "Service not found."
+INVALID_REQUEST = "Invalid request."
+UNEXPECTED_ERROR = "An unexpected error occurred."
+NOT_FOUND = "Not found."
+METHOD_NOT_ALLOWED = "Method not allowed."
+HTTP_ERROR = "Request failed."

@@ -35,3 +35,27 @@ Include only usable observations. Identify partial coverage when an expected obs
 **Consequences.** The baseline weights each request equally, so a low-volume service or day cannot skew the aggregate through an unweighted average. The service filter changes the observations contributing to each number while keeping the dates comparable.
 
 On October 30, the cleaned snapshot yields 1,693,167 requests, a 0.76% error rate, and a +0.22 percentage-point change across all services. For `search`, the values are 276,439 requests, 3.59%, and +1.27 percentage points.
+
+## 4. Serve one dashboard response
+
+**Context.** The dashboard uses a fixed 30-day snapshot and needs its summary, trend, and observations to reflect the same selection.
+
+**Options.** Serve separate requests for each dashboard section or bundle them into one response.
+
+**Decision.** Load and clean the snapshot at startup. Serve a dashboard resource with an optional service filter. Use the service-region pairs seen anywhere in the snapshot, including conflicts, to count expected observations per day.
+
+**Consequences.** One request loads a consistent view. The coverage calculation assumes a stable set of service-region pairs over the snapshot. If a service starts or stops operating in a region partway through those 30 days, its absent days count as gaps.
+
+**Runtime dependencies.** FastAPI provides routing, validation, and the OpenAPI schema. Uvicorn runs the ASGI application locally.
+
+## 5. Build and serve the dashboard in one container
+
+**Context.** A reviewer needs one command to start both the page and the API.
+
+**Options.** Run the development servers separately or build React in a Docker stage and serve the static output through FastAPI.
+
+**Decision.** Docker Compose builds the frontend using the npm lockfile and installs the backend using the uv lockfile. The final image serves both on port 8000.
+
+**Consequences.** Startup requires Docker and Compose. The runtime serves the API and interface from the same origin and needs no Node process.
+
+**Frontend dependencies.** React and React DOM render the UI. Mantine Core provides accessible controls and layout, Mantine Hooks is its peer dependency, and Mantine Charts uses Recharts for the daily trend. TanStack Query handles caching and loading, React Router holds filter state in the URL, and React Error Boundary provides the render fallback.

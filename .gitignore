@@ -3,6 +3,7 @@
 !.env.example
 .venv/
 .uv_cache/
+.npm_cache/
 __pycache__/
 .pytest_cache/
 .mypy_cache/
