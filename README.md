@@ -6,7 +6,7 @@ This dashboard uses the supplied `service-usage.json` to show daily traffic and 
 
 The backend uses Python 3.13 or later and uv. From the `api` directory, run `uv sync --frozen` to install the locked dependencies and `uv run --frozen pytest` to run the data-cleaning tests.
 
-The snapshot reader preserves USD amounts as exact decimals. Cleaning collapses duplicate observations and reports conflicting observations as data gaps. See [the data-handling decision](docs/decisions.md#2-keep-only-unambiguous-service-observations).
+The snapshot reader preserves USD amounts as exact decimals. It rejects negative request or error counts and rows with more errors than requests. Cleaning collapses duplicate observations and reports conflicting observations as data gaps. See [the data-handling decision](docs/decisions.md#2-keep-only-unambiguous-service-observations).
 
 ## Run the entire app
 

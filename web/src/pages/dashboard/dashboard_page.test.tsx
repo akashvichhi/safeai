@@ -45,6 +45,17 @@ function responseFor(filtered: boolean): IDashboardResponse {
   }
 }
 
+function renderDashboard(path: string = '/'): void {
+  const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <MantineProvider env="test">
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[path]}><DashboardPage /></MemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>,
+  )
+}
+
 test('loads all services and refreshes the metrics when the service changes', async (): Promise<void> => {
   let finishSearch: () => void = (): never => { throw new Error('Search request was not initialized') }
   const searchPending: Promise<void> = new Promise<void>((resolve: () => void): void => {
@@ -56,15 +67,7 @@ test('loads all services and refreshes the metrics when the service changes', as
     return Response.json(responseFor(filtered))
   })
   vi.stubGlobal('fetch', fetchDashboard)
-  const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
-  render(
-    <MantineProvider env="test">
-      <QueryClientProvider client={client}>
-        <MemoryRouter><DashboardPage /></MemoryRouter>
-      </QueryClientProvider>
-    </MantineProvider>,
-  )
+  renderDashboard()
 
   expect(await screen.findByRole('heading', { name: '1,693,167' })).toBeVisible()
   expect(screen.getByText(/2 of 7 observations/)).toBeVisible()
@@ -78,4 +81,16 @@ test('loads all services and refreshes the metrics when the service changes', as
   fireEvent.click(screen.getByRole('combobox', { name: 'Service' }))
   fireEvent.click(await screen.findByRole('option', { name: 'All services' }))
   expect(await screen.findByRole('heading', { name: '1,693,167' })).toBeVisible()
+})
+
+test('uses the same trimmed service for a shared link and the dropdown', async (): Promise<void> => {
+  const fetchDashboard: Mock<() => Promise<Response>> = vi.fn(
+    async (): Promise<Response> => Response.json(responseFor(true)),
+  )
+  vi.stubGlobal('fetch', fetchDashboard)
+  renderDashboard('/?service=%20search%20')
+
+  expect(await screen.findByRole('heading', { name: '276,439' })).toBeVisible()
+  expect(screen.getByRole('combobox', { name: 'Service' })).toHaveValue('search')
+  expect(fetchDashboard).toHaveBeenCalledWith('/api/v1/service-usage?service=search', expect.anything())
 })

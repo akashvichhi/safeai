@@ -15,7 +15,7 @@ const LOADING_HEIGHT: number = 260
 
 export default function DashboardPage(): ReactElement {
   const [params, setParams] = useSearchParams()
-  const service: string | null = params.get(SERVICE_PARAM) || null
+  const service: string | null = params.get(SERVICE_PARAM)?.trim() || null
   const { data, isError, isFetching, isPlaceholderData, refetch } = useDashboard(service)
   const selectService: (value: string | null) => void = useCallback((value: string | null): void => {
     setParams(value ? { [SERVICE_PARAM]: value } : {})
